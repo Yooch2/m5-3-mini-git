@@ -8,6 +8,7 @@
 import time
 
 from commit_graph import CommitGraph
+import traverse
 from inverted_index import InvertedIndex
 
 
@@ -101,3 +102,8 @@ class Repository:
         self.index.add(commit)
         self.branches[self.head] = commit.hash
         return commit
+
+    def log(self):
+        """부모가 자식보다 먼저 오도록 늘어놓은 커밋 목록."""
+        self.require_init()
+        return traverse.topological_order(self.graph)
