@@ -47,3 +47,69 @@ def make_hash(author, message, timestamp, counter):
     """
     seed = f"{author}\n{message}\n{timestamp}\n{counter}"
     return hashlib.sha1(seed.encode("utf-8")).hexdigest()[:HASH_LENGTH]
+
+
+class CommitGraph:
+    """커밋을 담는 그래프.
+
+    두 가지를 함께 들고 있다.
+        commits  -- hash -> Commit 사전. hash 로 찾는 일이 평균 O(1) 이다.
+        children -- hash -> 그 커밋을 부모로 삼는 커밋들의 hash 목록.
+                    부모 방향(parents)만으로는 자식을 찾을 때 전체를 훑어야 해서,
+                    커밋을 넣을 때 역방향 간선을 함께 적어 둔다.
+                    위상 정렬과 무방향 최단 경로가 이걸 그대로 쓴다.
+
+    미션 7절이 dict · list · set 사용을 허용하므로 해시맵은 파이썬 dict 를 쓴다
+    (금지된 것은 정렬 표준 API 와 그래프 전용 라이브러리다).
+
+    순환이 생길 수 없는 이유:
+        add_commit 은 이미 저장소에 있는 커밋만 부모로 받고,
+        새로 만든 hash 는 그 순간 처음 등장하는 값이다.
+        그래서 간선은 언제나 "나중에 생긴 커밋 -> 먼저 생긴 커밋" 한 방향뿐이고,
+        되돌아오는 길이 없다.
+    """
+
+    def __init__(self):
+        self.commits = {}
+        self.children = {}
+        self._counter = 0
+
+    def __len__(self):
+        return len(self.commits)
+
+    def add_commit(self, message, author, timestamp, parents=()):
+        """새 커밋을 만들어 저장하고 그 Commit 을 돌려준다.
+
+        parents 에 저장소가 모르는 hash 가 있으면 KeyError 를 낸다.
+        hash 는 앞 HASH_LENGTH 자리만 쓰기 때문에 아주 드물게 이미 쓴 값과
+        겹칠 수 있다. 겹치면 counter 를 올려 다시 만들어 유일성을 보장한다.
+        """
+        for parent in parents:
+            if parent not in self.commits:
+                raise KeyError(parent)
+
+        while True:
+            self._counter += 1
+            commit_hash = make_hash(author, message, timestamp, self._counter)
+            if commit_hash not in self.commits:
+                break
+
+        commit = Commit(commit_hash, message, author, timestamp, parents,
+                        order=self._counter)
+        self.commits[commit_hash] = commit
+        self.children[commit_hash] = []
+        for parent in commit.parents:
+            self.children[parent].append(commit_hash)
+        return commit
+
+    def get(self, commit_hash):
+        """hash 로 커밋을 찾는다. 없으면 None."""
+        return self.commits.get(commit_hash)
+
+    def has(self, commit_hash):
+        """그 hash 의 커밋이 있는지."""
+        return commit_hash in self.commits
+
+    def all_commits(self):
+        """저장된 커밋 전부를 생성 순서대로 담은 list."""
+        return list(self.commits.values())
