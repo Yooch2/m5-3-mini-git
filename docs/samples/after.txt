@@ -1,0 +1,4 @@
+def main():
+    setup()
+    log()
+    run()
