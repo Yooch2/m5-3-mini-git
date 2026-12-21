@@ -10,92 +10,106 @@ Initialized repository.
 Current branch: main
 Current user: Alice
 mini-git> commit "Initial commit"
-[main f317295] Initial commit
+[main 829d1e5] Initial commit
 mini-git> branch feature
 Created branch: feature
 mini-git> switch feature
 Switched to branch: feature
-mini-git> commit "Add login feature"
-[feature dc0440f] Add login feature
-mini-git> switch main
-Switched to branch: main
-mini-git> commit "Add payment feature"
-[main 6ea65ad] Add payment feature
 mini-git> config Bob
 Current user: Bob
+mini-git> commit "Add login feature"
+[feature 550d3ef] Add login feature
 mini-git> commit "Fix login bug"
-[main f7e0b64] Fix login bug
+[feature 73d17d5] Fix login bug
+mini-git> switch main
+Switched to branch: main
+mini-git> config Alice
+Current user: Alice
+mini-git> commit "Add payment feature"
+[main c557e3b] Add payment feature
+mini-git> commit "Update docs"
+[main f7427e9] Update docs
 mini-git> log
-commit f317295 (Alice, 2026-12-21 21:52:09)
+commit 829d1e5 (Alice, 2026-12-22 02:07:39)
 Initial commit
-commit dc0440f (Alice, 2026-12-21 21:52:09) [feature]
+commit 550d3ef (Bob, 2026-12-22 02:07:39)
 Add login feature
-commit 6ea65ad (Alice, 2026-12-21 21:52:09)
+commit c557e3b (Alice, 2026-12-22 02:07:39)
 Add payment feature
-commit f7e0b64 (Bob, 2026-12-21 21:52:09) [main]
+commit 73d17d5 (Bob, 2026-12-22 02:07:39) [feature]
 Fix login bug
+commit f7427e9 (Alice, 2026-12-22 02:07:39) [main]
+Update docs
 mini-git> merge feature
 Merged branch feature into main.
-[main 0e98911] Merge branch 'feature'
-Parents: f7e0b64 dc0440f
+[main d81e2fc] Merge branch 'feature'
+Parents: f7427e9 73d17d5
 mini-git> log
-commit f317295 (Alice, 2026-12-21 21:52:09)
+commit 829d1e5 (Alice, 2026-12-22 02:07:39)
 Initial commit
-commit dc0440f (Alice, 2026-12-21 21:52:09) [feature]
+commit 550d3ef (Bob, 2026-12-22 02:07:39)
 Add login feature
-commit 6ea65ad (Alice, 2026-12-21 21:52:09)
+commit c557e3b (Alice, 2026-12-22 02:07:39)
 Add payment feature
-commit f7e0b64 (Bob, 2026-12-21 21:52:09)
+commit 73d17d5 (Bob, 2026-12-22 02:07:39) [feature]
 Fix login bug
-commit 0e98911 (Bob, 2026-12-21 21:52:09) [main]
+commit f7427e9 (Alice, 2026-12-22 02:07:39)
+Update docs
+commit d81e2fc (Alice, 2026-12-22 02:07:39) [main]
 Merge branch 'feature'
-mini-git> path f317295 0e98911
-Path: f317295 -> dc0440f -> 0e98911
-mini-git> path dc0440f 6ea65ad
-Path: dc0440f -> f317295 -> 6ea65ad
-mini-git> ancestors 0e98911
-Ancestors of 0e98911:
-- f317295: Initial commit
-- dc0440f: Add login feature
-- 6ea65ad: Add payment feature
-- f7e0b64: Fix login bug
-mini-git> ancestors f317295
+mini-git> path 829d1e5 d81e2fc
+Path: 829d1e5 -> 550d3ef -> 73d17d5 -> d81e2fc
+mini-git> path 550d3ef c557e3b
+Path: 550d3ef -> 829d1e5 -> c557e3b
+mini-git> ancestors d81e2fc
+Ancestors of d81e2fc:
+- 829d1e5: Initial commit
+- 550d3ef: Add login feature
+- 73d17d5: Fix login bug
+- c557e3b: Add payment feature
+- f7427e9: Update docs
+mini-git> ancestors 829d1e5
 No ancestors
 mini-git> search "login"
 Found 2 commits:
 
-- dc0440f: Add login feature
-- f7e0b64: Fix login bug
+- 550d3ef: Add login feature
+- 73d17d5: Fix login bug
 mini-git> search --author=Alice
-Found 3 commits:
+Found 4 commits:
 
-- f317295: Initial commit
-- dc0440f: Add login feature
-- 6ea65ad: Add payment feature
+- 829d1e5: Initial commit
+- c557e3b: Add payment feature
+- f7427e9: Update docs
+- d81e2fc: Merge branch 'feature'
 mini-git> search "nothing"
 Found 0 commits:
 mini-git> log --sort-by=date
-commit f317295 (Alice, 2026-12-21 21:52:09)
+commit 829d1e5 (Alice, 2026-12-22 02:07:39)
 Initial commit
-commit dc0440f (Alice, 2026-12-21 21:52:09)
+commit 550d3ef (Bob, 2026-12-22 02:07:39)
 Add login feature
-commit 6ea65ad (Alice, 2026-12-21 21:52:09)
-Add payment feature
-commit f7e0b64 (Bob, 2026-12-21 21:52:09)
+commit 73d17d5 (Bob, 2026-12-22 02:07:39)
 Fix login bug
-commit 0e98911 (Bob, 2026-12-21 21:52:09)
+commit c557e3b (Alice, 2026-12-22 02:07:39)
+Add payment feature
+commit f7427e9 (Alice, 2026-12-22 02:07:39)
+Update docs
+commit d81e2fc (Alice, 2026-12-22 02:07:39)
 Merge branch 'feature'
 mini-git> log --sort-by=author
-commit f317295 (Alice, 2026-12-21 21:52:09)
+commit 829d1e5 (Alice, 2026-12-22 02:07:39)
 Initial commit
-commit dc0440f (Alice, 2026-12-21 21:52:09)
-Add login feature
-commit 6ea65ad (Alice, 2026-12-21 21:52:09)
+commit c557e3b (Alice, 2026-12-22 02:07:39)
 Add payment feature
-commit f7e0b64 (Bob, 2026-12-21 21:52:09)
-Fix login bug
-commit 0e98911 (Bob, 2026-12-21 21:52:09)
+commit f7427e9 (Alice, 2026-12-22 02:07:39)
+Update docs
+commit d81e2fc (Alice, 2026-12-22 02:07:39)
 Merge branch 'feature'
+commit 550d3ef (Bob, 2026-12-22 02:07:39)
+Add login feature
+commit 73d17d5 (Bob, 2026-12-22 02:07:39)
+Fix login bug
 mini-git> diff docs/samples/before.txt docs/samples/after.txt
   def main():
       setup()

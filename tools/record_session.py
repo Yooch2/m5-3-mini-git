@@ -10,6 +10,13 @@
     다음 명령을 만들어 보낸다 — 사람이 앉아서 치는 것과 같은 순서다.
 
 문서에 붙는 출력은 전부 이 도구가 받아 온 것이다. 손으로 고쳐 쓰지 않는다.
+
+시나리오를 짤 때 두 가지를 일부러 맞췄다.
+    - 갈라진 두 가지의 커밋 수를 같게 했다. 길이가 다르면 뿌리에서 병합 커밋까지
+      가는 최단 경로가 하나뿐이어서, 미션 4절 5항의 "최단 경로가 여럿이면
+      사전순이 가장 작은 경로" 규칙이 발동하는 장면을 보일 수 없다.
+    - 작성자를 둘로 했다. 한 명뿐이면 작성자 역색인과 LOG --sort-by=author 가
+      무엇을 하는지 출력만 봐서는 알 수 없다.
 """
 
 import subprocess
@@ -73,16 +80,16 @@ def main():
             'init "Alice"',
             'commit "Initial commit"',
         ]),
-        ("브랜치를 갈라 양쪽에서 커밋", [
+        ("브랜치를 갈라 양쪽에서 두 번씩 커밋", [
             'branch feature',
             'switch feature',
-            'commit "Add login feature"',
-            'switch main',
-            'commit "Add payment feature"',
-        ]),
-        ("작성자를 바꿔 한 번 더 커밋", [
             'config Bob',
+            'commit "Add login feature"',
             'commit "Fix login bug"',
+            'switch main',
+            'config Alice',
+            'commit "Add payment feature"',
+            'commit "Update docs"',
         ]),
         ("부모가 먼저 나오는 로그", ['log']),
     ]
