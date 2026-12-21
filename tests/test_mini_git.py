@@ -21,7 +21,7 @@ sys.path.insert(0, str(ROOT))
 from commit_graph import CommitGraph, HASH_LENGTH, make_hash   # noqa: E402
 from inverted_index import InvertedIndex, tokenize              # noqa: E402
 from repository import MiniGitError, Repository                 # noqa: E402
-from sorting import merge_sort                                  # noqa: E402
+from sorting import insertion_sort, merge_sort, quick_sort      # noqa: E402
 import traverse                                                 # noqa: E402
 
 
@@ -305,6 +305,48 @@ class TestSorting(unittest.TestCase):
     def test_edge_sizes(self):
         self.assertEqual(merge_sort([], key=lambda x: x), [])
         self.assertEqual(merge_sort([7], key=lambda x: x), [7])
+
+
+class TestBonusSorting(unittest.TestCase):
+    """보너스 3 — 비교용으로 함께 구현한 삽입 정렬과 퀵 정렬."""
+
+    def assert_sorted(self, result, original):
+        for i in range(len(result) - 1):
+            self.assertLessEqual(result[i], result[i + 1])
+        self.assertEqual(counts(result), counts(original))
+
+    def test_random_inputs(self):
+        rng = random.Random(5)
+        for _ in range(200):
+            data = [rng.randint(0, 30) for _ in range(rng.randint(0, 40))]
+            for function in (insertion_sort, quick_sort):
+                self.assert_sorted(function(data, key=lambda x: x), data)
+
+    def test_insertion_sort_is_stable(self):
+        pairs = [("b", 1), ("a", 1), ("c", 0), ("d", 1), ("e", 0)]
+        result = insertion_sort(pairs, key=lambda p: p[1])
+        self.assertEqual([p[0] for p in result], ["c", "e", "b", "a", "d"])
+
+    def test_quick_sort_is_not_stable(self):
+        """퀵 정렬은 값이 같은 원소의 순서를 지키지 않는다.
+
+        지켜 버리면 "안정 정렬이 아니다" 라는 설명이 거짓이 되므로,
+        실제로 뒤집히는 입력을 하나 고정해 둔다.
+        """
+        pairs = [("b", 1), ("a", 1), ("c", 0), ("d", 1), ("e", 0)]
+        result = quick_sort(pairs, key=lambda p: p[1])
+        self.assertEqual([p[0] for p in result], ["c", "e", "b", "d", "a"])
+
+    def test_originals_untouched(self):
+        data = [3, 1, 2]
+        insertion_sort(data, key=lambda x: x)
+        quick_sort(data, key=lambda x: x)
+        self.assertEqual(data, [3, 1, 2])
+
+    def test_quick_sort_hits_recursion_limit_on_sorted_input(self):
+        """이미 정렬된 입력은 퀵 정렬의 최악이다 — 깊이가 n 이 되어 멈춘다."""
+        with self.assertRaises(RecursionError):
+            quick_sort(list(range(2000)), key=lambda x: x)
 
 
 class TestRepository(unittest.TestCase):
