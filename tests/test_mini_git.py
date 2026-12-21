@@ -41,7 +41,9 @@ def random_graph(rng, size):
         if not hashes:
             parents = []
         else:
-            count = min(rng.choice([0, 1, 1, 1, 2]), len(hashes))
+            count = rng.choice([0, 1, 1, 1, 2])
+            if count > len(hashes):
+                count = len(hashes)
             parents = rng.sample(hashes, count)
         hashes.append(graph.add_commit(f"c{i}", "A", 1, parents).hash)
     return graph, hashes
