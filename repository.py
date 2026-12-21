@@ -144,3 +144,21 @@ class Repository:
         if not self.graph.has(commit_hash):
             raise MiniGitError(f"Unknown commit: {commit_hash}")
         return traverse.ancestors(self.graph, commit_hash)
+
+    def search(self, keyword):
+        """메시지에 그 낱말이 든 커밋 목록 (생성 순).
+
+        역색인에서 hash 목록을 받아 커밋으로 바꿔 줄 뿐이다.
+        커밋 전체를 훑지 않는다 — 그게 역색인을 두는 이유다.
+        """
+        self.require_init()
+        if not keyword:
+            raise MiniGitError("Invalid args")
+        return [self.graph.get(h) for h in self.index.find_keyword(keyword)]
+
+    def search_author(self, name):
+        """그 사람이 쓴 커밋 목록 (생성 순). 역시 역색인에서 바로 꺼낸다."""
+        self.require_init()
+        if not name:
+            raise MiniGitError("Invalid args")
+        return [self.graph.get(h) for h in self.index.find_author(name)]
