@@ -126,3 +126,14 @@ class Repository:
             return sorting.merge_sort(self.graph.all_commits(),
                                       key=lambda c: c.author)
         raise MiniGitError("Invalid args")
+
+    def path(self, source, target):
+        """두 커밋 사이 최단 경로의 hash 목록. 경로가 없으면 None.
+
+        없는 커밋을 물으면 Unknown commit 으로 막는다.
+        """
+        self.require_init()
+        for commit_hash in (source, target):
+            if not self.graph.has(commit_hash):
+                raise MiniGitError(f"Unknown commit: {commit_hash}")
+        return traverse.shortest_path(self.graph, source, target)
