@@ -394,6 +394,20 @@ class TestRepository(unittest.TestCase):
         self.assertEqual(self.repo.branches["main"], second.hash)
         self.assertEqual(self.repo.branches["feature"], first.hash)
 
+    def test_config_changes_author_only(self):
+        """CONFIG 는 커밋을 남겨 둔 채 작성자만 바꾼다 (미션에 없는 확장)."""
+        self.repo.init("Alice")
+        first = self.repo.commit("one")
+        self.repo.set_author("Bob")
+        second = self.repo.commit("two")
+        self.assertEqual(first.author, "Alice")
+        self.assertEqual(second.author, "Bob")
+        self.assertEqual(len(self.repo.graph), 2)
+        self.assertEqual([c.hash for c in self.repo.search_author("Alice")],
+                         [first.hash])
+        self.assertEqual([c.hash for c in self.repo.search_author("Bob")],
+                         [second.hash])
+
     def test_reinit_clears_everything(self):
         self.repo.init("Alice")
         self.repo.commit("one")

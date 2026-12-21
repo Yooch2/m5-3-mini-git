@@ -88,6 +88,13 @@ def run_command(repo, command, args):
         print(f"Current branch: {repo.head}")
         print(f"Current user: {repo.author}")
 
+    elif command == "config":
+        # 미션에 없는 확장 — 작성자만 바꾼다 (README 에 이유를 적어 두었다)
+        if len(args) != 1:
+            raise MiniGitError(INVALID)
+        repo.set_author(args[0])
+        print(f"Current user: {repo.author}")
+
     elif command == "branch":
         if len(args) != 1:
             raise MiniGitError(INVALID)

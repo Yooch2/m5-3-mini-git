@@ -63,6 +63,20 @@ class Repository:
         self.author = user_name
         self.initialized = True
 
+    def set_author(self, user_name):
+        """현재 작성자만 바꾼다 (저장소와 커밋은 그대로).
+
+        미션 명령 목록에 없는 확장이다. 미션은 INIT 에서만 작성자를 정하는데
+        INIT 은 저장소를 처음부터 다시 시작하므로, 그 둘만으로는 한 세션 안에
+        작성자가 둘 이상인 상황을 만들 수 없다. 그러면 미션이 함께 요구한
+        작성자 역색인 · SEARCH --author · LOG --sort-by=author 가
+        무엇을 하는지 보일 방법이 없어 작성자 교체 수단을 따로 두었다.
+        """
+        self.require_init()
+        if not user_name:
+            raise MiniGitError(INVALID_ARGS)
+        self.author = user_name
+
     def create_branch(self, name):
         """현재 HEAD 가 가리키는 커밋을 가리키는 새 브랜치를 만든다.
 
