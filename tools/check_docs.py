@@ -20,6 +20,9 @@ import unicodedata
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+from sorting import merge_sort        # noqa: E402  저장소가 직접 만든 정렬을 쓴다
 HASH_PATTERN = re.compile(r"\b[0-9a-f]{7}\b")
 NUMBER_PATTERN = re.compile(r"\b\d+\.\d{2,4}\b")
 # 측정값이 아닌 소수 — 파이썬 판 번호 등
@@ -29,7 +32,8 @@ NOT_MEASUREMENTS = {"3.10", "3.11", "3.12", "3.14"}
 def documents():
     """검사할 마크다운 파일들. 키는 저장소 기준 경로."""
     found = {"README.md": (ROOT / "README.md").read_text(encoding="utf-8")}
-    for path in sorted((ROOT / "docs").glob("*.md")):
+    # 미션이 sorted() 를 금지하므로 여기서도 직접 만든 정렬을 쓴다
+    for path in merge_sort(list((ROOT / "docs").glob("*.md")), key=str):
         found[f"docs/{path.name}"] = path.read_text(encoding="utf-8")
     return found
 
