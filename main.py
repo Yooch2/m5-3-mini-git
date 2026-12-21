@@ -8,7 +8,9 @@
 
 import shlex
 from datetime import datetime
+from pathlib import Path
 
+import text_diff
 from repository import Repository, MiniGitError
 
 PROMPT = "mini-git> "
@@ -54,6 +56,14 @@ def print_found(commits):
     print()
     for commit in commits:
         print(f"- {commit.hash}: {commit.message}")
+
+
+def read_lines(path):
+    """파일을 줄 목록으로 읽는다. 못 읽으면 MiniGitError."""
+    try:
+        return Path(path).read_text(encoding="utf-8").splitlines()
+    except (OSError, UnicodeDecodeError):
+        raise MiniGitError(f"Cannot read file: {path}")
 
 
 def option_value(arg, name):
@@ -135,6 +145,16 @@ def run_command(repo, command, args):
             print_found(repo.search_author(author))
         else:
             print_found(repo.search(args[0]))
+
+    elif command == "diff":
+        # 보너스 1 — 두 텍스트 파일을 줄 단위로 비교
+        if len(args) != 2:
+            raise MiniGitError(INVALID)
+        diff = text_diff.diff_lines(read_lines(args[0]), read_lines(args[1]))
+        for mark, line in diff:
+            print(f"{mark} {line}")
+        added, removed = text_diff.count_changes(diff)
+        print(f"({added} added, {removed} removed)")
 
     else:
         raise MiniGitError(f"Unknown command: {command}")
