@@ -6,6 +6,8 @@ list.pop(0) 은 뒤의 원소를 전부 당기느라 O(n) 이지만,
 읽기 위치만 1 올리면 O(1) 이다.
 """
 
+import sorting
+
 
 class CycleError(Exception):
     """위상 정렬 도중 순환을 만났을 때. DAG 가 아니라는 뜻이다."""
@@ -125,3 +127,28 @@ def shortest_path(graph, source, target):
         current = best
         path.append(current)
     return path
+
+
+def ancestors(graph, commit_hash):
+    """그 커밋에서 부모를 따라 올라가 닿을 수 있는 모든 커밋 (Commit 목록).
+
+    부모 방향으로만 간다 — PATH 와 달리 자식 쪽은 보지 않는다.
+    한 번 본 커밋을 set 으로 기억하므로, 병합 커밋 때문에 여러 갈래가
+    같은 조상에서 만나도 그 조상은 한 번만 담긴다.
+    자기 자신은 조상이 아니므로 넣지 않는다.
+
+    돌려주는 순서는 커밋이 만들어진 순서(오래된 조상 먼저)다.
+    시간 복잡도 O(V + E).
+    """
+    seen = set()
+    queue = [commit_hash]
+    head = 0
+    while head < len(queue):
+        current = queue[head]
+        head += 1
+        for parent in graph.get(current).parents:
+            if parent not in seen:
+                seen.add(parent)
+                queue.append(parent)
+    found = [graph.get(h) for h in seen]
+    return sorting.merge_sort(found, key=lambda c: c.order)

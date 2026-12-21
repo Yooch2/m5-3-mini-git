@@ -137,3 +137,10 @@ class Repository:
             if not self.graph.has(commit_hash):
                 raise MiniGitError(f"Unknown commit: {commit_hash}")
         return traverse.shortest_path(self.graph, source, target)
+
+    def ancestors(self, commit_hash):
+        """그 커밋의 모든 조상 (오래된 것부터)."""
+        self.require_init()
+        if not self.graph.has(commit_hash):
+            raise MiniGitError(f"Unknown commit: {commit_hash}")
+        return traverse.ancestors(self.graph, commit_hash)
