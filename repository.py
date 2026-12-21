@@ -5,6 +5,8 @@
 화면에 무엇을 어떻게 찍을지는 여기서 정하지 않는다 (main.py 의 몫).
 """
 
+import time
+
 from commit_graph import CommitGraph
 
 
@@ -74,3 +76,22 @@ class Repository:
         if name not in self.branches:
             raise MiniGitError(f"Unknown branch: {name}")
         self.head = name
+
+    def commit(self, message, timestamp=None):
+        """현재 HEAD 를 부모로 삼는 새 커밋을 만들고, HEAD 브랜치를 거기로 옮긴다.
+
+        첫 커밋은 부모가 없다. 그 뒤부터는 부모가 하나씩 달려
+        "자식 -> 부모" 방향의 간선이 생긴다.
+        timestamp 를 주면 그 시각으로 만든다 (테스트용. 평소에는 현재 시각).
+        """
+        self.require_init()
+        if not message:
+            raise MiniGitError("Invalid args")
+        if timestamp is None:
+            timestamp = int(time.time())
+
+        parent = self.head_commit()
+        parents = [parent] if parent is not None else []
+        commit = self.graph.add_commit(message, self.author, timestamp, parents)
+        self.branches[self.head] = commit.hash
+        return commit
