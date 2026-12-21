@@ -8,6 +8,7 @@
 import time
 
 from commit_graph import CommitGraph
+from inverted_index import InvertedIndex
 
 
 class MiniGitError(Exception):
@@ -23,6 +24,7 @@ class Repository:
 
     def __init__(self):
         self.graph = CommitGraph()
+        self.index = InvertedIndex()
         self.branches = {}      # 브랜치 이름 -> 가리키는 커밋 hash (없으면 None)
         self.head = None        # 현재 브랜치 이름
         self.author = None      # 현재 사용자
@@ -50,6 +52,7 @@ class Repository:
         if not user_name:
             raise MiniGitError("Invalid args")
         self.graph = CommitGraph()
+        self.index = InvertedIndex()
         self.branches = {"main": None}
         self.head = "main"
         self.author = user_name
@@ -82,6 +85,8 @@ class Repository:
 
         첫 커밋은 부모가 없다. 그 뒤부터는 부모가 하나씩 달려
         "자식 -> 부모" 방향의 간선이 생긴다.
+        커밋을 만든 자리에서 역색인(키워드·작성자)도 함께 갱신한다 —
+        나중에 한꺼번에 색인하려면 결국 전체를 훑어야 하기 때문이다.
         timestamp 를 주면 그 시각으로 만든다 (테스트용. 평소에는 현재 시각).
         """
         self.require_init()
@@ -93,5 +98,6 @@ class Repository:
         parent = self.head_commit()
         parents = [parent] if parent is not None else []
         commit = self.graph.add_commit(message, self.author, timestamp, parents)
+        self.index.add(commit)
         self.branches[self.head] = commit.hash
         return commit
