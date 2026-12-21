@@ -7,6 +7,7 @@
 
 import time
 
+import sorting
 from commit_graph import CommitGraph
 import traverse
 from inverted_index import InvertedIndex
@@ -103,7 +104,25 @@ class Repository:
         self.branches[self.head] = commit.hash
         return commit
 
-    def log(self):
-        """부모가 자식보다 먼저 오도록 늘어놓은 커밋 목록."""
+    def log(self, sort_by=None):
+        """커밋 목록을 돌려준다.
+
+        sort_by 가 없으면 부모가 자식보다 먼저 오는 순서(위상 정렬)다.
+        sort_by 를 주면 그 기준으로 정렬한다.
+            date   -- timestamp 오름차순
+            author -- 작성자 이름 오름차순
+
+        정렬에 넣는 목록은 커밋 생성 순서이고 쓰는 정렬은 안정 정렬이므로,
+        비교값이 같은 커밋들(같은 초, 같은 작성자)은 생성 순서 그대로 남는다.
+        이것이 미션이 "자유" 로 둔 동률 처리 규칙이다.
+        """
         self.require_init()
-        return traverse.topological_order(self.graph)
+        if sort_by is None:
+            return traverse.topological_order(self.graph)
+        if sort_by == "date":
+            return sorting.merge_sort(self.graph.all_commits(),
+                                      key=lambda c: c.timestamp)
+        if sort_by == "author":
+            return sorting.merge_sort(self.graph.all_commits(),
+                                      key=lambda c: c.author)
+        raise MiniGitError("Invalid args")
