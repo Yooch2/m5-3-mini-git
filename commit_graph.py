@@ -24,6 +24,7 @@ class Commit:
     """
 
     def __init__(self, commit_hash, message, author, timestamp, parents, order):
+        """필드를 그대로 받아 담는다. 부모는 바뀌지 않도록 tuple 로 굳힌다."""
         self.hash = commit_hash
         self.message = message
         self.author = author
@@ -32,6 +33,7 @@ class Commit:
         self.order = order
 
     def __repr__(self):
+        """디버깅용 표기. 화면 출력 형식은 main.py 가 따로 정한다."""
         return f"Commit({self.hash}, {self.message!r})"
 
 
@@ -70,11 +72,13 @@ class CommitGraph:
     """
 
     def __init__(self):
+        """빈 저장소. 커밋 사전과 자식 목록, 일련번호를 준비한다."""
         self.commits = {}
         self.children = {}
         self._counter = 0
 
     def __len__(self):
+        """담긴 커밋 수."""
         return len(self.commits)
 
     def add_commit(self, message, author, timestamp, parents=()):

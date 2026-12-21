@@ -28,6 +28,7 @@ class Repository:
     """Mini Git 저장소 하나."""
 
     def __init__(self):
+        """아직 초기화되지 않은 저장소. INIT 을 받아야 쓸 수 있다."""
         self.graph = CommitGraph()
         self.index = InvertedIndex()
         self.branches = {}      # 브랜치 이름 -> 가리키는 커밋 hash (없으면 None)

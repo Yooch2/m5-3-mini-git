@@ -45,6 +45,7 @@ class InvertedIndex:
     """
 
     def __init__(self):
+        """두 색인을 빈 사전으로 시작한다."""
         self.by_keyword = {}
         self.by_author = {}
 
