@@ -11,10 +11,10 @@ from datetime import datetime
 from pathlib import Path
 
 import text_diff
-from repository import Repository, MiniGitError
+from repository import INVALID_ARGS, MiniGitError, Repository
 
 PROMPT = "mini-git> "
-INVALID = "Invalid args"
+INVALID = INVALID_ARGS      # 오류 문구는 repository 에 모아 두고 가져다 쓴다
 
 
 def format_time(timestamp):
@@ -145,6 +145,15 @@ def run_command(repo, command, args):
             print_found(repo.search_author(author))
         else:
             print_found(repo.search(args[0]))
+
+    elif command == "merge":
+        # 보너스 2 — 부모가 둘인 병합 커밋
+        if len(args) != 1:
+            raise MiniGitError(INVALID)
+        commit = repo.merge(args[0])
+        print(f"Merged branch {args[0]} into {repo.head}.")
+        print(f"[{repo.head} {commit.hash}] {commit.message}")
+        print("Parents: " + " ".join(commit.parents))
 
     elif command == "diff":
         # 보너스 1 — 두 텍스트 파일을 줄 단위로 비교

@@ -13,6 +13,9 @@ import traverse
 from inverted_index import InvertedIndex
 
 
+INVALID_ARGS = "Invalid args"
+
+
 class MiniGitError(Exception):
     """사용자에게 그대로 보여 줄 수 있는 오류.
 
@@ -52,7 +55,7 @@ class Repository:
         이미 초기화된 뒤에 다시 부르면 커밋까지 모두 버리고 처음부터 시작한다.
         """
         if not user_name:
-            raise MiniGitError("Invalid args")
+            raise MiniGitError(INVALID_ARGS)
         self.graph = CommitGraph()
         self.index = InvertedIndex()
         self.branches = {"main": None}
@@ -68,7 +71,7 @@ class Repository:
         """
         self.require_init()
         if not name:
-            raise MiniGitError("Invalid args")
+            raise MiniGitError(INVALID_ARGS)
         if name in self.branches:
             raise MiniGitError(f"Branch already exists: {name}")
         self.branches[name] = self.head_commit()
@@ -77,7 +80,7 @@ class Repository:
         """HEAD 를 지정한 브랜치로 옮긴다."""
         self.require_init()
         if not name:
-            raise MiniGitError("Invalid args")
+            raise MiniGitError(INVALID_ARGS)
         if name not in self.branches:
             raise MiniGitError(f"Unknown branch: {name}")
         self.head = name
@@ -93,16 +96,53 @@ class Repository:
         """
         self.require_init()
         if not message:
-            raise MiniGitError("Invalid args")
+            raise MiniGitError(INVALID_ARGS)
         if timestamp is None:
             timestamp = int(time.time())
 
         parent = self.head_commit()
         parents = [parent] if parent is not None else []
+        return self._create_commit(message, parents, timestamp)
+
+    def _create_commit(self, message, parents, timestamp=None):
+        """커밋을 만들어 저장하고, 역색인을 갱신하고, HEAD 브랜치를 옮긴다.
+
+        commit() 과 merge() 가 공통으로 쓴다. 둘의 차이는 부모가 몇인지뿐이다.
+        """
+        if timestamp is None:
+            timestamp = int(time.time())
         commit = self.graph.add_commit(message, self.author, timestamp, parents)
         self.index.add(commit)
         self.branches[self.head] = commit.hash
         return commit
+
+    def merge(self, branch_name, timestamp=None):
+        """보너스 2 — 대상 브랜치를 현재 브랜치로 병합한다.
+
+        현재 브랜치의 HEAD 와 대상 브랜치의 HEAD 를 부모로 갖는,
+        부모가 둘인 병합 커밋을 만든다. 그래서 커밋 그래프에 갈래가 합쳐지는
+        지점이 생기고, 그제야 PATH 의 "최단 경로가 여럿일 때" 와
+        ANCESTORS 의 "같은 조상을 두 갈래로 만나는 경우" 가 실제로 나타난다.
+
+        실제 git 과 다른 점은 README 에 적어 두었다 — 파일 내용을 합치지 않고
+        (미션 7절이 파일 추적을 범위 밖으로 둔다), fast-forward 나
+        "already up to date" 판단도 하지 않는다. 언제나 병합 커밋을 만든다.
+        """
+        self.require_init()
+        if not branch_name:
+            raise MiniGitError(INVALID_ARGS)
+        if branch_name not in self.branches:
+            raise MiniGitError(f"Unknown branch: {branch_name}")
+        if branch_name == self.head:
+            raise MiniGitError(f"Cannot merge a branch into itself: {branch_name}")
+
+        current = self.head_commit()
+        other = self.branches[branch_name]
+        if current is None or other is None:
+            raise MiniGitError("Nothing to merge: a branch has no commit yet")
+
+        return self._create_commit(f"Merge branch '{branch_name}'",
+                                   [current, other], timestamp)
 
     def log(self, sort_by=None):
         """커밋 목록을 돌려준다.
@@ -125,7 +165,7 @@ class Repository:
         if sort_by == "author":
             return sorting.merge_sort(self.graph.all_commits(),
                                       key=lambda c: c.author)
-        raise MiniGitError("Invalid args")
+        raise MiniGitError(INVALID_ARGS)
 
     def path(self, source, target):
         """두 커밋 사이 최단 경로의 hash 목록. 경로가 없으면 None.
@@ -153,12 +193,12 @@ class Repository:
         """
         self.require_init()
         if not keyword:
-            raise MiniGitError("Invalid args")
+            raise MiniGitError(INVALID_ARGS)
         return [self.graph.get(h) for h in self.index.find_keyword(keyword)]
 
     def search_author(self, name):
         """그 사람이 쓴 커밋 목록 (생성 순). 역시 역색인에서 바로 꺼낸다."""
         self.require_init()
         if not name:
-            raise MiniGitError("Invalid args")
+            raise MiniGitError(INVALID_ARGS)
         return [self.graph.get(h) for h in self.index.find_author(name)]
